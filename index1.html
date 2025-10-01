@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Survey System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+      text-align: center;
+      margin: 20px;
+    }
+    .form-box {
+      width: 400px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    select, input[type=radio] {
+      margin: 10px 0;
+    }
+    canvas {
+      margin: 20px auto;
+      max-width: 400px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Customer Feedback</h1>
+  <div class="form-box">
+    <form id="surveyForm">
+      
+      <label>Are prices useful?</label><br>
+      <select name="prices">
+        <option value="Excellent">Excellent</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+      </select><br><br>
+
+      <label>Product quality?</label><br>
+      <select name="quality">
+        <option value="Good">Good</option>
+        <option value="Bad">Bad</option>
+        <option value="Average">Average</option>
+      </select><br><br>
+
+      <label>Would you buy again?</label><br>
+      <input type="radio" name="buyAgain" value="Definitely"> Definitely
+      <input type="radio" name="buyAgain" value="Yes"> Yes
+      <input type="radio" name="buyAgain" value="No"> No <br><br>
+
+      <label>Rate us (out of 5 stars):</label><br>
+      <select name="stars">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select><br><br>
+
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+  <h2>Survey Results</h2>
+  <canvas id="priceChart"></canvas>
+  <canvas id="qualityChart"></canvas>
+  <canvas id="buyAgainChart"></canvas>
+  <canvas id="starsChart"></canvas>
+
+  <script>
+    // Store responses
+    let results = {
+      prices: { Excellent: 0, Yes: 0, No: 0 },
+      quality: { Good: 0, Bad: 0, Average: 0 },
+      buyAgain: { Definitely: 0, Yes: 0, No: 0 },
+      stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+    };
+
+    // Initialize charts
+    const priceChart = new Chart(document.getElementById("priceChart"), {
+      type: "bar",
+      data: { labels: Object.keys(results.prices),
+        datasets: [{ label: "Prices", data: Object.values(results.prices),
+        backgroundColor: ["#4bc0c0","#ff6384","#ffcd56"] }] }
+    });
+
+    const qualityChart = new Chart(document.getElementById("qualityChart"), {
+      type: "bar",
+      data: { labels: Object.keys(results.quality),
+        datasets: [{ label: "Quality", data: Object.values(results.quality),
+        backgroundColor: ["#36a2eb","#ff6384","#ffcd56"] }] }
+    });
+
+    const buyAgainChart = new Chart(document.getElementById("buyAgainChart"), {
+      type: "bar",
+      data: { labels: Object.keys(results.buyAgain),
+        datasets: [{ label: "Buy Again", data: Object.values(results.buyAgain),
+        backgroundColor: ["#4bc0c0","#36a2eb","#ff6384"] }] }
+    });
+
+    const starsChart = new Chart(document.getElementById("starsChart"), {
+      type: "bar",
+      data: { labels: Object.keys(results.stars),
+        datasets: [{ label: "Stars", data: Object.values(results.stars),
+        backgroundColor: "#36a2eb" }] }
+    });
+
+    // Handle form submit
+    document.getElementById("surveyForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const formData = new FormData(this);
+
+      results.prices[formData.get("prices")]++;
+      results.quality[formData.get("quality")]++;
+      results.buyAgain[formData.get("buyAgain")]++;
+      results.stars[formData.get("stars")]++;
+
+      // Update charts
+      priceChart.data.datasets[0].data = Object.values(results.prices);
+      priceChart.update();
+
+      qualityChart.data.datasets[0].data = Object.values(results.quality);
+      qualityChart.update();
+
+      buyAgainChart.data.datasets[0].data = Object.values(results.buyAgain);
+      buyAgainChart.update();
+
+      starsChart.data.datasets[0].data = Object.values(results.stars);
+      starsChart.update();
+
+      alert("Thanks for your feedback!");
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>
